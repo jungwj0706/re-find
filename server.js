@@ -1,3 +1,4 @@
+import { prevention } from './public/prevention.js';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readCatalog, search } from './lib/catalog.js';
@@ -41,6 +42,7 @@ export function makeServer() {
         }
         if (req.method !== 'GET') return respond(res,405,{error:'지원하지 않는 요청입니다.'});
         if (url.pathname === '/api/catalog') return respond(res,200,{items,guidance});
+        if (url.pathname === '/api/prevention') return respond(res,200,prevention(items,url.searchParams.get('facility'),url.searchParams.get('visitType'),url.searchParams.get('phase')));
         if (url.pathname === '/api/guidance') return respond(res,200,guidance);
         if (url.pathname === '/api/lost-items') {
           const q = Object.fromEntries(url.searchParams);
@@ -54,7 +56,7 @@ export function makeServer() {
         return respond(res,item ? 200 : 404,item || {error:'기록을 찾을 수 없습니다.'});
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return respond(res,405,{error:'지원하지 않는 요청입니다.'});
-      const files = {'/app.js':'text/javascript','/styles.css':'text/css','/guide.js':'text/javascript','/mark.svg':'image/svg+xml'};
+      const files = {'/app.js':'text/javascript','/styles.css':'text/css','/guide.js':'text/javascript','/prevention.js':'text/javascript','/mark.svg':'image/svg+xml'};
       const asset = Object.hasOwn(files,url.pathname);
       const known = /^\/(?:find(?:\/results)?|items\/[a-z0-9-]+|prevention|guidance|about|privacy)?$/.test(url.pathname);
       const file = new URL('./public'+(asset ? url.pathname : '/index.html'),import.meta.url);
